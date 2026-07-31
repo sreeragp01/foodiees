@@ -28,8 +28,54 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
 
     return allAsync.when(
       loading: () => Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator())),
-      error:   (e, _) => Scaffold(appBar: AppBar(), body: Center(child: Text('$e'))),
+      error:   (e, _) => Scaffold(
+        appBar: AppBar(title: const Text('Product Details')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.wifi_off_rounded, size: 56, color: AppColors.textHint),
+                const SizedBox(height: 16),
+                Text(
+                  e.toString(),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.textSecondary),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () => ref.refresh(allFoodsProvider),
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
       data: (foods) {
+        if (foods.isEmpty) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Product Details')),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('🍱', style: TextStyle(fontSize: 48)),
+                  const SizedBox(height: 12),
+                  const Text('No products available right now.'),
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    onPressed: () => ref.refresh(allFoodsProvider),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Refresh'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         final item = foods.firstWhere((f) => f.id == widget.foodId,
             orElse: () => foods.first);
         return _buildDetail(context, item, l);

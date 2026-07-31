@@ -314,11 +314,27 @@ class _CategoryRow extends StatelessWidget {
   }
 }
 
-class _Err extends StatelessWidget {
+class _Err extends ConsumerWidget {
   final String msg;
   const _Err(this.msg);
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(padding: const EdgeInsets.all(24),
-        child: Text(msg, style: const TextStyle(color: AppColors.textSecondary))));
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.wifi_off_rounded, size: 40, color: AppColors.textHint),
+          const SizedBox(height: 8),
+          Text(msg, style: const TextStyle(color: AppColors.textSecondary), textAlign: TextAlign.center),
+          const SizedBox(height: 10),
+          ElevatedButton.icon(
+            onPressed: () => ref.refresh(allFoodsProvider),
+            icon: const Icon(Icons.refresh, size: 16),
+            label: const Text('Try Again'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
